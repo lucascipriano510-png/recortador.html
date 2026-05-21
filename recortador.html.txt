@@ -1,0 +1,638 @@
+```html
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Recortador de Kits Premium | Fluxo Outlet</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap');
+    
+    body {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+    }
+    
+    /* Custom scrollbar to match dark premium theme */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #0a0a0a;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #262626;
+      border-radius: 999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #404040;
+    }
+
+    /* Selection border pulse */
+    .active-box {
+      box-shadow: 0 0 0 2px var(--box-color), 0 0 15px var(--box-color);
+    }
+  </style>
+</head>
+<body class="bg-neutral-950 text-neutral-100 min-h-screen flex flex-col selection:bg-amber-500 selection:text-neutral-950">
+
+  <!-- Header -->
+  <header class="border-b border-neutral-900 bg-neutral-950/80 backdrop-blur sticky top-0 z-50 px-4 py-4 sm:px-6">
+    <div class="max-w-7xl mx-auto flex flex-col sm:flex-row justify-between items-center gap-4">
+      <div class="flex items-center gap-3">
+        <div class="bg-gradient-to-tr from-amber-500 to-orange-600 p-2 rounded-xl shadow-lg shadow-orange-500/10">
+          <svg class="w-6 h-6 text-neutral-950" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M3.75 3.75v16.5h16.5V3.75H3.75zm16.5 4.5H3.75m16.5 4.5H3.75m16.5 4.5H3.75" />
+          </svg>
+        </div>
+        <div>
+          <h1 class="text-lg font-extrabold tracking-tight bg-gradient-to-r from-neutral-100 to-neutral-400 bg-clip-text text-transparent">FLUXO OUTLET</h1>
+          <p class="text-xs text-neutral-500 font-medium">Recortador de Kits & Crop de Produtos</p>
+        </div>
+      </div>
+      <div class="flex items-center gap-2">
+        <span class="text-xs bg-neutral-900 border border-neutral-800 text-neutral-400 px-3 py-1.5 rounded-full font-semibold">⚡ Modo Offline Ativo</span>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Workspace -->
+  <main class="flex-1 max-w-7xl w-full mx-auto p-4 sm:p-6 lg:p-8 grid grid-cols-1 lg:grid-cols-12 gap-8">
+    
+    <!-- Left Column: Upload & Canvas Interaction Area -->
+    <section class="lg:col-span-7 xl:col-span-8 flex flex-col gap-6">
+      <!-- Upload Zone -->
+      <div id="dropzone" class="border-2 border-dashed border-neutral-800 hover:border-neutral-700 bg-neutral-900/30 rounded-2xl p-8 text-center cursor-pointer transition-all flex flex-col items-center justify-center min-h-[220px]">
+        <input type="file" id="fileInput" class="hidden" accept="image/*">
+        <div class="bg-neutral-900 p-4 rounded-full mb-4 text-neutral-400">
+          <svg class="w-8 h-8" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 16.5V9.75m0 0l3 3m-3-3l-3 3M6.75 19.5a4.5 4.5 0 01-1.41-8.775 5.25 5.25 0 0110.233-2.33 3 3 0 013.758 3.848A3.752 3.752 0 0118 19.5H6.75z" />
+          </svg>
+        </div>
+        <p class="text-sm font-semibold mb-1">Arraste a foto do seu kit aqui</p>
+        <p class="text-xs text-neutral-500 mb-4">ou clique para selecionar do dispositivo</p>
+        <span class="text-[10px] bg-neutral-900 text-neutral-400 border border-neutral-800 px-2.5 py-1 rounded">Suporta PNG, JPG e HEIC</span>
+      </div>
+
+      <!-- Interactive Cropping Workspace -->
+      <div id="workspace" class="hidden bg-neutral-900/40 border border-neutral-900 rounded-2xl p-4 flex-col items-center justify-center relative overflow-hidden min-h-[400px]">
+        <div class="relative inline-block max-w-full select-none" id="imageWrapper">
+          <img id="sourceImage" class="max-w-full h-auto rounded-lg shadow-2xl pointer-events-none" src="" alt="Kit original">
+          <!-- Bounding Boxes will be appended here dynamically -->
+          <div id="cropBoxesContainer" class="absolute inset-0 overflow-hidden pointer-events-none"></div>
+        </div>
+        
+        <!-- Interactive Tip -->
+        <div class="mt-4 flex items-center gap-2 text-xs text-neutral-400 bg-neutral-950/60 px-4 py-2 rounded-full border border-neutral-900">
+          <svg class="w-4 h-4 text-amber-500 animate-pulse" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M15.042 9.152c.582.448 1.148.89 1.676 1.345m-1.676-1.345c-.58-.447-1.143-.884-1.664-1.332m1.664 1.332zM19.5 12a7.5 7.5 0 11-15 0 7.5 7.5 0 0115 0z" />
+          </svg>
+          <span>Clique em um item na barra lateral para ajustar a caixa de recorte na foto do kit.</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Right Column: Crop Controls & Live Previews -->
+    <section class="lg:col-span-5 xl:col-span-4 flex flex-col gap-6">
+      
+      <!-- Box Controller Card -->
+      <div class="bg-neutral-900/50 border border-neutral-900 rounded-2xl p-6 flex flex-col gap-4">
+        <div>
+          <h2 class="text-base font-bold text-neutral-200">Painel de Peças do Kit</h2>
+          <p class="text-xs text-neutral-500">Selecione, ajuste as caixas de zoom e salve cada item.</p>
+        </div>
+
+        <!-- Items Selector Stack -->
+        <div class="flex flex-col gap-3" id="itemsList">
+          <!-- Item Card: Camisa -->
+          <div class="item-card bg-neutral-950/40 border border-neutral-900 rounded-xl p-3 flex flex-col gap-3 hover:border-neutral-800 transition cursor-pointer" data-type="camisa">
+            <div class="flex items-center justify-between">
+              <div class="flex items-center gap-3">
+                <span class="w-3 h-3 rounded-full bg-rose-500 shadow-lg shadow-rose-500/20"></span>
+                <span class="text-xs font-bold uppercase tracking-wider text-rose-400">1. Camisa Premium</span>
+              </div>
+              <button class="btn-download text-[11px] bg-rose-500/10 hover:bg-rose-500 hover:text-neutral-950 text-rose-400 font-bold px-3 py-1 rounded-md transition-all flex items-center gap-1.5">
+                <svg class="w-3 h-3" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5M16.5 12L12 16.5m0 0L7.5 12m4.5 4.5V3" /></svg>
+                Baixar Zoom
+              </button>
+            </div>
+            <div class="flex items-center gap-3 bg-neutral-950 p-2 rounded-lg border border-neutral-900/80">
+              <div class="w-16 h-16 bg-neutral-900 rounded flex-shrink-0 overflow-hidden relative border border-neutral-800">
+                <canvas class="canvas-preview w-full h-full object-cover"></canvas>
+              </div>
+              <div class="text-xs text-neutral-500 flex-1">
+                <p class="font-medium text-neutral-400">T-Shirt / Camisa do Kit</p>
+                <p class="text-[10px] text-neutral-600 mt-1">Ajuste o quadrado rosa sobre a camiseta.</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Item Card: Bermuda -->
+          <div class="item-card bg-neutral-950/40 border border-neutral-900 rounded-xl p-3 flex flex-col gap-3 hover:border-neutral-800 transition cursor-pointer" data-type="bermuda">
+            <div class="flex items-center justify-between">
+              <div class="flex items-center gap-3">
+                <span class="w-3 h-3 rounded-full bg-blue-500 shadow-lg shadow-blue-500/20"></span>
+                <span class="text-xs font-bold uppercase tracking-wider text-blue-400">2. Bermuda / Calça</span>
+              </div>
+              <button class="btn-download text-[11px] bg-blue-500/10 hover:bg-blue-500 hover:text-neutral-950 text-blue-400 font-bold px-3 py-1 rounded-md transition-all flex items-center gap-1.5">
+                <svg class="w-3 h-3" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5M16.5 12L12 16.5m0 0L7.5 12m4.5 4.5V3" /></svg>
+                Baixar Zoom
+              </button>
+            </div>
+            <div class="flex items-center gap-3 bg-neutral-950 p-2 rounded-lg border border-neutral-900/80">
+              <div class="w-16 h-16 bg-neutral-900 rounded flex-shrink-0 overflow-hidden relative border border-neutral-800">
+                <canvas class="canvas-preview w-full h-full object-cover"></canvas>
+              </div>
+              <div class="text-xs text-neutral-500 flex-1">
+                <p class="font-medium text-neutral-400">Parte Inferior</p>
+                <p class="text-[10px] text-neutral-600 mt-1">Ajuste o quadrado azul sobre a calça/bermuda.</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Item Card: Shoulder Bag -->
+          <div class="item-card bg-neutral-950/40 border border-neutral-900 rounded-xl p-3 flex flex-col gap-3 hover:border-neutral-800 transition cursor-pointer" data-type="bag">
+            <div class="flex items-center justify-between">
+              <div class="flex items-center gap-3">
+                <span class="w-3 h-3 rounded-full bg-emerald-500 shadow-lg shadow-emerald-500/20"></span>
+                <span class="text-xs font-bold uppercase tracking-wider text-emerald-400">3. Shoulder Bag / Boné</span>
+              </div>
+              <button class="btn-download text-[11px] bg-emerald-500/10 hover:bg-emerald-500 hover:text-neutral-950 text-emerald-400 font-bold px-3 py-1 rounded-md transition-all flex items-center gap-1.5">
+                <svg class="w-3 h-3" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5M16.5 12L12 16.5m0 0L7.5 12m4.5 4.5V3" /></svg>
+                Baixar Zoom
+              </button>
+            </div>
+            <div class="flex items-center gap-3 bg-neutral-950 p-2 rounded-lg border border-neutral-900/80">
+              <div class="w-16 h-16 bg-neutral-900 rounded flex-shrink-0 overflow-hidden relative border border-neutral-800">
+                <canvas class="canvas-preview w-full h-full object-cover"></canvas>
+              </div>
+              <div class="text-xs text-neutral-500 flex-1">
+                <p class="font-medium text-neutral-400">Acessório 1</p>
+                <p class="text-[10px] text-neutral-600 mt-1">Ajuste o quadrado verde sobre a mala/bag.</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Item Card: Chinelo -->
+          <div class="item-card bg-neutral-950/40 border border-neutral-900 rounded-xl p-3 flex flex-col gap-3 hover:border-neutral-800 transition cursor-pointer" data-type="chinelo">
+            <div class="flex items-center justify-between">
+              <div class="flex items-center gap-3">
+                <span class="w-3 h-3 rounded-full bg-amber-500 shadow-lg shadow-amber-500/20"></span>
+                <span class="text-xs font-bold uppercase tracking-wider text-amber-400">4. Chinelo / Tênis</span>
+              </div>
+              <button class="btn-download text-[11px] bg-amber-500/10 hover:bg-amber-500 hover:text-neutral-950 text-amber-400 font-bold px-3 py-1 rounded-md transition-all flex items-center gap-1.5">
+                <svg class="w-3 h-3" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5M16.5 12L12 16.5m0 0L7.5 12m4.5 4.5V3" /></svg>
+                Baixar Zoom
+              </button>
+            </div>
+            <div class="flex items-center gap-3 bg-neutral-950 p-2 rounded-lg border border-neutral-900/80">
+              <div class="w-16 h-16 bg-neutral-900 rounded flex-shrink-0 overflow-hidden relative border border-neutral-800">
+                <canvas class="canvas-preview w-full h-full object-cover"></canvas>
+              </div>
+              <div class="text-xs text-neutral-500 flex-1">
+                <p class="font-medium text-neutral-400">Calçado</p>
+                <p class="text-[10px] text-neutral-600 mt-1">Ajuste o quadrado amarelo sobre o calçado.</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Item Card: Oculos -->
+          <div class="item-card bg-neutral-950/40 border border-neutral-900 rounded-xl p-3 flex flex-col gap-3 hover:border-neutral-800 transition cursor-pointer" data-type="oculos">
+            <div class="flex items-center justify-between">
+              <div class="flex items-center gap-3">
+                <span class="w-3 h-3 rounded-full bg-fuchsia-500 shadow-lg shadow-fuchsia-500/20"></span>
+                <span class="text-xs font-bold uppercase tracking-wider text-fuchsia-400">5. Óculos / Relógio</span>
+              </div>
+              <button class="btn-download text-[11px] bg-fuchsia-500/10 hover:bg-fuchsia-500 hover:text-neutral-950 text-fuchsia-400 font-bold px-3 py-1 rounded-md transition-all flex items-center gap-1.5">
+                <svg class="w-3 h-3" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5M16.5 12L12 16.5m0 0L7.5 12m4.5 4.5V3" /></svg>
+                Baixar Zoom
+              </button>
+            </div>
+            <div class="flex items-center gap-3 bg-neutral-950 p-2 rounded-lg border border-neutral-900/80">
+              <div class="w-16 h-16 bg-neutral-900 rounded flex-shrink-0 overflow-hidden relative border border-neutral-800">
+                <canvas class="canvas-preview w-full h-full object-cover"></canvas>
+              </div>
+              <div class="text-xs text-neutral-500 flex-1">
+                <p class="font-medium text-neutral-400">Acessório 2</p>
+                <p class="text-[10px] text-neutral-600 mt-1">Ajuste o quadrado roxo sobre o óculos.</p>
+              </div>
+            </div>
+          </div>
+
+        </div>
+
+        <!-- Master Download Action -->
+        <button id="downloadAllBtn" class="mt-4 w-full bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-600 hover:to-orange-600 text-neutral-950 font-extrabold py-3.5 px-4 rounded-xl shadow-lg shadow-orange-500/10 hover:shadow-orange-500/20 transition-all flex items-center justify-center gap-2">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+            <path d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5M16.5 12L12 16.5m0 0L7.5 12m4.5 4.5V3" />
+          </svg>
+          Salvar Todos os Zooms (ZIP)
+        </button>
+      </div>
+
+      <!-- Quick tutorial Card -->
+      <div class="bg-neutral-900/20 border border-neutral-900 rounded-2xl p-6 text-xs text-neutral-500 flex flex-col gap-3">
+        <h3 class="font-bold text-neutral-400 uppercase tracking-wider">💡 Dica de Fluxo de Trabalho</h3>
+        <ol class="list-decimal pl-4 flex flex-col gap-2">
+          <li>Arraste a foto tirada do Kit.</li>
+          <li>Cada quadrado colorido representa um zoom de detalhe.</li>
+          <li>Redimensione ou arraste os seletores diretamente sobre a imagem.</li>
+          <li>Faça o download individual e suba diretamente no Admin da sua loja.</li>
+        </ol>
+      </div>
+    </section>
+  </main>
+
+  <!-- Notification Toast System -->
+  <div id="toast" class="fixed bottom-5 right-5 z-[99] bg-neutral-900 text-neutral-100 border border-neutral-800 px-4 py-3 rounded-xl shadow-2xl transition-all duration-300 transform translate-y-20 opacity-0 flex items-center gap-3">
+    <div id="toastIcon" class="text-amber-500"></div>
+    <p id="toastMessage" class="text-xs font-bold"></p>
+  </div>
+
+  <!-- JS Implementation -->
+  <script>
+    // Configuration & State
+    const boxTypes = {
+      camisa: { color: '#f43f5e', label: 'Camisa', x: 10, y: 5, w: 80, h: 42 },
+      bermuda: { color: '#3b82f6', label: 'Bermuda', x: 15, y: 43, w: 75, h: 50 },
+      bag: { color: '#10b981', label: 'Shoulder Bag', x: 20, y: 22, w: 30, h: 30 },
+      chinelo: { color: '#f59e0b', label: 'Chinelo', x: 0, y: 46, w: 32, h: 32 },
+      oculos: { color: '#d946ef', label: 'Óculos', x: 65, y: 40, w: 20, h: 10 }
+    };
+
+    let activeBoxType = 'camisa';
+    let imageLoaded = false;
+    let originalImageEl = document.getElementById('sourceImage');
+    
+    // Elements
+    const dropzone = document.getElementById('dropzone');
+    const fileInput = document.getElementById('fileInput');
+    const workspace = document.getElementById('workspace');
+    const imageWrapper = document.getElementById('imageWrapper');
+    const cropBoxesContainer = document.getElementById('cropBoxesContainer');
+    const downloadAllBtn = document.getElementById('downloadAllBtn');
+
+    // Toast System
+    function showToast(message, type = 'success') {
+      const toast = document.getElementById('toast');
+      const toastMsg = document.getElementById('toastMessage');
+      const toastIcon = document.getElementById('toastIcon');
+      
+      toastMsg.innerText = message;
+      if (type === 'success') {
+        toastIcon.innerHTML = `<svg class="w-5 h-5 text-emerald-500" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path d="M9 12.75L11.25 15 15 9.75M21 12a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>`;
+      } else {
+        toastIcon.innerHTML = `<svg class="w-5 h-5 text-rose-500" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path d="M12 9v3.75m9-.75a9 9 0 11-18 0 9 9 0 0118 0zm-9 3.75h.008v.008H12v-.008z" /></svg>`;
+      }
+      
+      toast.classList.remove('translate-y-20', 'opacity-0');
+      setTimeout(() => {
+        toast.classList.add('translate-y-20', 'opacity-0');
+      }, 3000);
+    }
+
+    // Dropzone Events
+    dropzone.addEventListener('click', () => fileInput.click());
+    dropzone.addEventListener('dragover', (e) => {
+      e.preventDefault();
+      dropzone.classList.add('border-amber-500', 'bg-amber-500/5');
+    });
+    dropzone.addEventListener('dragleave', () => {
+      dropzone.classList.remove('border-amber-500', 'bg-amber-500/5');
+    });
+    dropzone.addEventListener('drop', (e) => {
+      e.preventDefault();
+      dropzone.classList.remove('border-amber-500', 'bg-amber-500/5');
+      if (e.dataTransfer.files.length) {
+        handleFile(e.dataTransfer.files[0]);
+      }
+    });
+    fileInput.addEventListener('change', (e) => {
+      if (e.target.files.length) {
+        handleFile(e.target.files[0]);
+      }
+    });
+
+    // File Handler
+    function handleFile(file) {
+      if (!file.type.startsWith('image/')) {
+        showToast('Por favor, envie um arquivo de imagem válido.', 'error');
+        return;
+      }
+
+      const reader = new FileReader();
+      reader.onload = function(event) {
+        originalImageEl.src = event.target.result;
+        originalImageEl.onload = function() {
+          imageLoaded = true;
+          dropzone.classList.add('hidden');
+          workspace.classList.remove('hidden');
+          workspace.classList.add('flex');
+          setupWorkspace();
+          showToast('Kit carregado com sucesso! Ajuste as caixas.');
+        };
+      };
+      reader.readAsDataURL(file);
+    }
+
+    // Workspace & Boxes Setup
+    function setupWorkspace() {
+      // Clear existing UI elements
+      const existingUIBoxes = imageWrapper.querySelectorAll('.interactive-box');
+      existingUIBoxes.forEach(box => box.remove());
+      
+      // Build Selector Frames
+      Object.keys(boxTypes).forEach(type => {
+        const config = boxTypes[type];
+        
+        // Element Wrapper
+        const boxEl = document.createElement('div');
+        boxEl.className = 'interactive-box absolute cursor-move select-none border-2 active-box';
+        boxEl.style.borderColor = config.color;
+        boxEl.style.setProperty('--box-color', config.color);
+        boxEl.style.left = `${config.x}%`;
+        boxEl.style.top = `${config.y}%`;
+        boxEl.style.width = `${config.w}%`;
+        boxEl.style.height = `${config.h}%`;
+        boxEl.setAttribute('data-type', type);
+        boxEl.style.pointerEvents = 'auto'; // allow dragging
+
+        // Bounding Label
+        const label = document.createElement('div');
+        label.className = 'absolute -top-6 left-0 text-[10px] font-extrabold px-2 py-0.5 rounded text-neutral-950 uppercase tracking-wider flex items-center gap-1 shadow-lg';
+        label.style.backgroundColor = config.color;
+        label.innerText = config.label;
+        boxEl.appendChild(label);
+
+        // Handle Resizers (Bottom Right corner)
+        const resizer = document.createElement('div');
+        resizer.className = 'absolute bottom-0 right-0 w-4 h-4 cursor-se-resize bg-neutral-950 border-2 rounded-full flex items-center justify-center';
+        resizer.style.borderColor = config.color;
+        resizer.innerHTML = `<div class="w-1.5 h-1.5 rounded-full" style="background-color: ${config.color}"></div>`;
+        boxEl.appendChild(resizer);
+
+        // Append to image frame wrapper
+        imageWrapper.appendChild(boxEl);
+
+        // Set up interactive behavior
+        setupDragging(boxEl, resizer, type);
+      });
+
+      // Set active item styling
+      updateActiveVisuals();
+      
+      // Trigger initial previews
+      setTimeout(updateAllPreviews, 200);
+    }
+
+    // Interactive Dragging and Resizing Logic
+    function setupDragging(box, resizer, type) {
+      let isDragging = false;
+      let isResizing = false;
+      let startX, startY, startLeft, startTop, startWidth, startHeight;
+
+      // Mouse/Touch Down on Bounding Box (Drag)
+      box.addEventListener('mousedown', startDrag);
+      box.addEventListener('touchstart', startDrag, { passive: false });
+
+      // Mouse/Touch Down on Resizer Frame
+      resizer.addEventListener('mousedown', startResize);
+      resizer.addEventListener('touchstart', startResize, { passive: false });
+
+      function startDrag(e) {
+        if (e.target === resizer || resizer.contains(e.target)) return;
+        e.preventDefault();
+        setActiveItem(type);
+        
+        isDragging = true;
+        const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+        const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+        
+        startX = clientX;
+        startY = clientY;
+        startLeft = parseFloat(box.style.left);
+        startTop = parseFloat(box.style.top);
+
+        document.addEventListener('mousemove', drag);
+        document.addEventListener('touchmove', drag, { passive: false });
+        document.addEventListener('mouseup', stopDrag);
+        document.addEventListener('touchend', stopDrag);
+      }
+
+      function drag(e) {
+        if (!isDragging) return;
+        e.preventDefault();
+        
+        const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+        const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+        
+        const deltaX = clientX - startX;
+        const deltaY = clientY - startY;
+
+        // Convert delta pixels to percentage relative to wrapper size
+        const wrapperRect = imageWrapper.getBoundingClientRect();
+        const pctX = (deltaX / wrapperRect.width) * 100;
+        const pctY = (deltaY / wrapperRect.height) * 100;
+
+        let newLeft = Math.max(0, Math.min(100 - parseFloat(box.style.width), startLeft + pctX));
+        let newTop = Math.max(0, Math.min(100 - parseFloat(box.style.height), startTop + pctY));
+
+        box.style.left = `${newLeft}%`;
+        box.style.top = `${newTop}%`;
+        
+        // Save state coords
+        boxTypes[type].x = newLeft;
+        boxTypes[type].y = newTop;
+        
+        updatePreview(type);
+      }
+
+      function stopDrag() {
+        isDragging = false;
+        document.removeEventListener('mousemove', drag);
+        document.removeEventListener('touchmove', drag);
+        document.removeEventListener('mouseup', stopDrag);
+        document.removeEventListener('touchend', stopDrag);
+      }
+
+      function startResize(e) {
+        e.stopPropagation();
+        e.preventDefault();
+        setActiveItem(type);
+
+        isResizing = true;
+        const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+        const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+
+        startX = clientX;
+        startY = clientY;
+        startWidth = parseFloat(box.style.width);
+        startHeight = parseFloat(box.style.height);
+
+        document.addEventListener('mousemove', resize);
+        document.addEventListener('touchmove', resize, { passive: false });
+        document.addEventListener('mouseup', stopResize);
+        document.addEventListener('touchend', stopResize);
+      }
+
+      function resize(e) {
+        if (!isResizing) return;
+        e.preventDefault();
+
+        const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+        const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+
+        const deltaX = clientX - startX;
+        const deltaY = clientY - startY;
+
+        const wrapperRect = imageWrapper.getBoundingClientRect();
+        const pctW = (deltaX / wrapperRect.width) * 100;
+        const pctH = (deltaY / wrapperRect.height) * 100;
+
+        let newWidth = Math.max(5, Math.min(100 - parseFloat(box.style.left), startWidth + pctW));
+        let newHeight = Math.max(5, Math.min(100 - parseFloat(box.style.top), startHeight + pctH));
+
+        box.style.width = `${newWidth}%`;
+        box.style.height = `${newHeight}%`;
+
+        // Save state bounds
+        boxTypes[type].w = newWidth;
+        boxTypes[type].h = newHeight;
+
+        updatePreview(type);
+      }
+
+      function stopResize() {
+        isResizing = false;
+        document.removeEventListener('mousemove', resize);
+        document.removeEventListener('touchmove', resize);
+        document.removeEventListener('mouseup', stopResize);
+        document.removeEventListener('touchend', stopResize);
+      }
+    }
+
+    // Set Active State
+    function setActiveItem(type) {
+      activeBoxType = type;
+      updateActiveVisuals();
+    }
+
+    function updateActiveVisuals() {
+      // Highlight the active card in the sidebar
+      document.querySelectorAll('.item-card').forEach(card => {
+        if (card.getAttribute('data-type') === activeBoxType) {
+          card.classList.remove('border-neutral-900', 'bg-neutral-950/40');
+          card.classList.add('border-amber-500/50', 'bg-neutral-900/60');
+        } else {
+          card.classList.add('border-neutral-900', 'bg-neutral-950/40');
+          card.classList.remove('border-amber-500/50', 'bg-neutral-900/60');
+        }
+      });
+
+      // Add glow outline to active box in workspace
+      document.querySelectorAll('.interactive-box').forEach(box => {
+        if (box.getAttribute('data-type') === activeBoxType) {
+          box.classList.add('active-box');
+          box.style.zIndex = '30';
+        } else {
+          box.classList.remove('active-box');
+          box.style.zIndex = '10';
+        }
+      });
+    }
+
+    // Sidebar interaction click events
+    document.querySelectorAll('.item-card').forEach(card => {
+      card.addEventListener('click', (e) => {
+        // Prevent click trigger when download btn is pressed
+        if (e.target.closest('.btn-download')) return;
+        const type = card.getAttribute('data-type');
+        setActiveItem(type);
+      });
+    });
+
+    // Drawing Canvas Preview Crop Function
+    function updatePreview(type) {
+      if (!imageLoaded) return;
+      
+      const card = document.querySelector(`.item-card[data-type="${type}"]`);
+      const canvas = card.querySelector('.canvas-preview');
+      const ctx = canvas.getContext('2d');
+      const box = boxTypes[type];
+
+      // Original coordinates inside the actual loaded raw high resolution file
+      const originalW = originalImageEl.naturalWidth;
+      const originalH = originalImageEl.naturalHeight;
+
+      const sx = (box.x / 100) * originalW;
+      const sy = (box.y / 100) * originalH;
+      const sWidth = (box.w / 100) * originalW;
+      const sHeight = (box.h / 100) * originalH;
+
+      // Set canvas quality size (maintain ratio)
+      canvas.width = sWidth;
+      canvas.height = sHeight;
+
+      // Clear & Draw
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      ctx.drawImage(originalImageEl, sx, sy, sWidth, sHeight, 0, 0, sWidth, sHeight);
+    }
+
+    function updateAllPreviews() {
+      Object.keys(boxTypes).forEach(type => updatePreview(type));
+    }
+
+    // Individual Item Download Handler
+    document.querySelectorAll('.btn-download').forEach(btn => {
+      btn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const type = btn.closest('.item-card').getAttribute('data-type');
+        triggerDownload(type);
+      });
+    });
+
+    function triggerDownload(type) {
+      if (!imageLoaded) {
+        showToast('Envie a foto do seu kit primeiro!', 'error');
+        return;
+      }
+
+      updatePreview(type); // Ensure frame is updated
+      const card = document.querySelector(`.item-card[data-type="${type}"]`);
+      const canvas = card.querySelector('.canvas-preview');
+      
+      // Generate Download link
+      const link = document.createElement('a');
+      link.download = `fluxo_outlet_${type}_zoom.png`;
+      link.href = canvas.toDataURL('image/png', 1.0);
+      link.click();
+      
+      showToast(`Imagem do item "${boxTypes[type].label}" salva!`);
+    }
+
+    // Master ZIP / Sequential Saving
+    downloadAllBtn.addEventListener('click', () => {
+      if (!imageLoaded) {
+        showToast('Nenhuma imagem carregada no sistema.', 'error');
+        return;
+      }
+
+      let count = 0;
+      Object.keys(boxTypes).forEach((type, index) => {
+        setTimeout(() => {
+          triggerDownload(type);
+          count++;
+          if (count === Object.keys(boxTypes).length) {
+            showToast('Todos os zooms de detalhes foram baixados com sucesso!');
+          }
+        }, index * 400); // Small interval to prevent multiple download prompts from breaking in Chrome
+      });
+    });
+
+  </script>
+</body>
+</html>
+
+```
